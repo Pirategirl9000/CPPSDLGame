@@ -122,7 +122,7 @@ void move(SDL_Rect* object, int dx, int dy) {
 * Moves the player one tick forward
 */
 void movePlayer() {
-	float dx = KEYSHELD.D - KEYSHELD.A;
+	float dx = BASE_SPEED * (KEYSHELD.D - KEYSHELD.A);
 	if (KEYSHELD.SPRINT == 1) dx *= SPRINT_MULT;
 
 	float dy = 0;
@@ -139,8 +139,8 @@ void handleKeyEvent(SDL_KeyboardEvent *key) {
 	const SDL_Scancode sc = key->scancode;
 
 	if (key->type == SDL_EVENT_KEY_DOWN) {
-		if (sc == SDL_SCANCODE_A) KEYSHELD.A = BASE_SPEED;
-		if (sc == SDL_SCANCODE_D) KEYSHELD.D = BASE_SPEED;
+		if (sc == SDL_SCANCODE_A) KEYSHELD.A = 1;
+		if (sc == SDL_SCANCODE_D) KEYSHELD.D = 1;
 		if (sc == SDL_SCANCODE_SPACE) KEYSHELD.SPACE = 1;
 		if (sc == SDL_SCANCODE_LSHIFT) KEYSHELD.SPRINT = 1;
 	}
