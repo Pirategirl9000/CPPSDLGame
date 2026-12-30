@@ -156,7 +156,6 @@ void handleKeyEvent(SDL_KeyboardEvent *key) {
 * start the game, call once via main thread
 */
 void start() {
-	using std::chrono::operator""ms;
 	SDL_Event event;
 	int cont = 1;
 
