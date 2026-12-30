@@ -127,8 +127,7 @@ void movePlayer() {
 
 	float dy = 0;
 
-
-	move(&player, dx, dy);
+	move(&player, (int) dx, (int) dy);
 }
 
 /**
