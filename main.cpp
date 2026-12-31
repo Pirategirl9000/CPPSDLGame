@@ -187,7 +187,7 @@ void start() {
 	SDL_Event event;
 	int cont = 1;
 
-	while (cont) {
+	while (cont == 1) {
 		std::chrono::time_point nextLoop = std::chrono::steady_clock::now() + std::chrono::milliseconds(1000 / FPS);
 
 		while (SDL_PollEvent(&event)) {
