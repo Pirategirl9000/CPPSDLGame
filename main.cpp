@@ -25,19 +25,19 @@ const int GROUND_TOP = SCREEN_HEIGHT - 30;
 const int FPS = 30;
 
 /**
-* The sprint multiplier for the character that augments their speed
-*/
-const float SPRINT_MULT = 2;
-
-/**
 * The base speed of the player before sprint modifiers
 */
-const float BASE_SPEED = 1;
+const float BASE_SPEED = 1;	
 
 /**
-* Player is a small square
+* Represents the players actual position with floating point accuracy
 */
-SDL_Rect player = { SCREEN_WIDTH / 2, GROUND_TOP - 1, 10, 10 };	
+float player[] = { SCREEN_WIDTH / 2, GROUND_TOP - 1 };
+
+/**
+* Player as an integer SDL_Rect which is used for rendering
+*/
+SDL_Rect iplayer = {(int) player[0], (int) player[1], 10, 10};
 
 /**
 * The window for the program
@@ -55,8 +55,8 @@ SDL_Surface* screen = NULL;
 struct {
 	int A;
 	int D;
-	int SPACE;
-	int SPRINT;
+	int W;
+	int S;
 } KEYSHELD;
 
 
@@ -103,31 +103,60 @@ void draw() {
 	bool cls = SDL_ClearSurface(screen, 0, 0, 0, 0);
 
 	// Draw the player
-	SDL_FillSurfaceRect(screen, &player, getPixelValues(screen, 0xFF, 0x00, 0x00));
+	SDL_FillSurfaceRect(screen, &iplayer, getPixelValues(screen, 0xFF, 0x00, 0x00));
 	SDL_UpdateWindowSurface(window);
+}
+/**
+* Updates the SDL_Rect's position to the nearest pixel
+* @param *rect The rectangle to round
+* @param x The x position of the item as a float
+* @param y The y position of the item as a float
+*/
+void updateSDLRectPos(SDL_Rect *rect, float x, float y) {
+	rect->x = (int) round(x);
+	rect->y = (int) round(y);
 }
 
 /**
 * Moves the given object an integer amount
-* @param object The SDL Rectangle to be moved
+* @param *truePos The floating point position of the object
+* @param *screenPos the SDL_Rect associated with the object
 * @param dx The amount in x to move it
 * @param dy The amount in y to move it
 */
-void move(SDL_Rect* object, int dx, int dy) {
-	object->x += dx;
-	object->y += dy;
+void move(float *truePos, SDL_Rect *screenPos, float dx, float dy) {
+	truePos[0] += dx;
+	truePos[1] += dy;
+
+	updateSDLRectPos(screenPos, truePos[0], truePos[1]);
+}
+
+/**
+* Normalizes two given x and y values, zero vectors return without modifying the values.
+* @param *x A pointer to the x value to be normalized
+* @param *y A pointer to the y value to be normalized
+*/
+void normalize(float *x, float *y) {
+	float magnitude = sqrt(pow(*x, 2) + pow(*y, 2));
+	if (magnitude == 0) return; // Otherwise we would be diving by zero
+	*x /= magnitude;
+	*y /= magnitude;
 }
 
 /**
 * Moves the player one tick forward
 */
 void movePlayer() {
-	float dx = BASE_SPEED * (KEYSHELD.D - KEYSHELD.A);
-	if (KEYSHELD.SPRINT == 1) dx *= SPRINT_MULT;
+	float dx = KEYSHELD.D - KEYSHELD.A;
+	float dy = KEYSHELD.S - KEYSHELD.W;
+	
+	normalize(&dx, &dy);
 
-	float dy = 0;
+	// Scale the direction vector by the speed of the player
+	dx *= BASE_SPEED;
+	dy *= BASE_SPEED;
 
-	move(&player, (int) dx, (int) dy);
+	move(player, &iplayer, dx, dy);
 }
 
 /**
@@ -140,14 +169,14 @@ void handleKeyEvent(SDL_KeyboardEvent *key) {
 	if (key->type == SDL_EVENT_KEY_DOWN) {
 		if (sc == SDL_SCANCODE_A) KEYSHELD.A = 1;
 		if (sc == SDL_SCANCODE_D) KEYSHELD.D = 1;
-		if (sc == SDL_SCANCODE_SPACE) KEYSHELD.SPACE = 1;
-		if (sc == SDL_SCANCODE_LSHIFT) KEYSHELD.SPRINT = 1;
+		if (sc == SDL_SCANCODE_W) KEYSHELD.W = 1;
+		if (sc == SDL_SCANCODE_S) KEYSHELD.S = 1;
 	}
 	else if (SDL_EVENT_KEY_UP) {
 		if (sc == SDL_SCANCODE_A) KEYSHELD.A = 0;
 		if (sc == SDL_SCANCODE_D) KEYSHELD.D = 0;
-		if (sc == SDL_SCANCODE_SPACE) KEYSHELD.SPACE = 0;
-		if (sc == SDL_SCANCODE_LSHIFT) KEYSHELD.SPRINT = 0;
+		if (sc == SDL_SCANCODE_W) KEYSHELD.W = 0;
+		if (sc == SDL_SCANCODE_S) KEYSHELD.S = 0;
 	}
 }
 
