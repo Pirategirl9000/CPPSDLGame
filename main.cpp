@@ -7,12 +7,12 @@
 /**
 * The width of the window
 */
-const int SCREEN_WIDTH = 640;
+const int SCREEN_WIDTH = 1080;
 
 /**
 * The height of the window
 */
-const int SCREEN_HEIGHT = 480;
+const int SCREEN_HEIGHT = 720;
 
 /**
 * The top of the ground box
@@ -22,7 +22,7 @@ const int GROUND_TOP = SCREEN_HEIGHT - 30;
 /**
 * The frames per second of the program, physics are attached to the FPS. This is the max FPS, the program may dip below this
 */
-const int FPS = 30;
+const int FPS = 60;
 
 /**
 * The base speed of the player before sprint modifiers
@@ -100,7 +100,7 @@ Uint32 getPixelValues(SDL_Surface* surface, Uint8 r, Uint8 g, Uint8 b) {
 */
 void draw() {
 	// Clear the screen
-	bool cls = SDL_ClearSurface(screen, 0, 0, 0, 0);
+	SDL_ClearSurface(screen, 0, 0, 0, 0);
 
 	// Draw the player
 	SDL_FillSurfaceRect(screen, &iplayer, getPixelValues(screen, 0xFF, 0x00, 0x00));
